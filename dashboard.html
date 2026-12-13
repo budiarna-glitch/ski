@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070b1a">
+<meta name="robots" content="noindex,nofollow">
+<title>HERO DASHBOARD · Ski Air Ngawi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070b1a;--panel:#0f1733;--gold:#f6c445;--cyan:#2ee6ff;--txt:#e9eeff;--mut:#9aa6d1;--line:rgba(46,230,255,.18);
+--pre:#1a9cbc;--post:#c08a20;--good:#35c27a;--warn:#e0a030;--crit:#e5484d;}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:Rajdhani,system-ui,sans-serif;font-size:17px}
+body{background:radial-gradient(ellipse at 15% 0%,rgba(46,230,255,.14),transparent 50%),radial-gradient(ellipse at 95% 100%,rgba(246,196,69,.12),transparent 50%),linear-gradient(180deg,#070b1a,#0a1030 60%,#060914);min-height:100vh;background-attachment:fixed}
+.orb{font-family:Orbitron,sans-serif;letter-spacing:.06em}
+button,input,select{font:inherit}
+.btn{font-family:Orbitron;font-weight:800;letter-spacing:.08em;border:0;cursor:pointer;color:#1b1200;background:linear-gradient(180deg,#ffdf7e,var(--gold) 50%,#c98f12);padding:12px 20px;font-size:14px;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+.ghost{font-family:Orbitron;font-size:12px;letter-spacing:.08em;background:transparent;color:var(--cyan);border:1px solid rgba(46,230,255,.45);padding:9px 14px;cursor:pointer}
+.ghost.on{background:rgba(246,196,69,.18);border-color:var(--gold);color:var(--gold)}
+.panel{position:relative;background:linear-gradient(160deg,rgba(22,33,74,.92),rgba(12,18,44,.94));border:1px solid rgba(246,196,69,.28);clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);padding:16px}
+.panel h3{font-family:Orbitron;font-size:13px;letter-spacing:.14em;color:var(--gold);margin:0 0 12px}
+/* login */
+#login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.logo{font-family:Orbitron;font-weight:900;font-size:clamp(28px,7vw,48px);line-height:1.05;text-align:center;background:linear-gradient(180deg,#fff6c9,var(--gold) 45%,#b07a10);-webkit-background-clip:text;background-clip:text;color:transparent;margin:0 0 6px}
+.sub{font-family:Orbitron;color:var(--cyan);letter-spacing:.3em;font-size:12px;text-align:center}
+.pin{width:100%;font-family:Orbitron;font-size:28px;letter-spacing:.5em;text-align:center;background:#0a1130;color:var(--txt);border:1px solid rgba(46,230,255,.4);padding:14px;margin:18px 0 10px;outline:none}
+.err{color:#ff8a8d;min-height:22px;text-align:center}
+/* app */
+#app{display:none;max-width:1280px;margin:0 auto;padding:16px 16px 60px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:14px}
+.top .ttl{flex:1;min-width:240px}
+.top .ttl b{font-family:Orbitron;font-weight:900;font-size:22px;color:#fff;letter-spacing:.05em}
+.top .ttl small{display:block;color:var(--mut);font-size:14px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:rgba(46,230,255,.06);border:1px solid var(--line);padding:12px;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.kpi .k{font-size:13px;color:var(--mut);line-height:1.15}
+.kpi .v{font-family:Orbitron;font-size:30px;font-weight:800;color:#fff;margin-top:4px}
+.kpi .v small{font-size:14px;color:var(--mut)}
+.kpi .d{font-size:14px;margin-top:2px;color:var(--mut)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-bottom:14px}
+.hb{display:grid;grid-template-columns:150px 1fr 34px;align-items:center;gap:8px;margin:7px 0;font-size:15px}
+.hb .tr{height:12px;background:rgba(255,255,255,.06);position:relative}
+.hb .tr i{position:absolute;left:0;top:0;bottom:0;background:var(--pre);border-radius:0 4px 4px 0}
+.hb .n{font-family:Orbitron;font-size:13px;text-align:right}
+.alerts{list-style:none;margin:0;padding:0}
+.alerts li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);cursor:pointer}
+.alerts li:hover{background:rgba(46,230,255,.05)}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;padding:2px 8px;border:1px solid;white-space:nowrap}
+.chip.good{color:#7fe0aa;border-color:rgba(53,194,122,.5)}.chip.warn{color:#f0c060;border-color:rgba(224,160,48,.55)}.chip.crit{color:#ff8a8d;border-color:rgba(229,72,77,.6)}.chip.neu{color:var(--mut);border-color:var(--line)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 12px}
+.tools input,.tools select{background:#0a1130;color:var(--txt);border:1px solid rgba(46,230,255,.35);padding:9px 10px}
+.tools input{flex:1;min-width:180px}
+.roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.hero{cursor:pointer;transition:transform .12s}
+.hero:hover{transform:translateY(-3px)}
+.hhead{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.hex{width:72px;height:72px;flex:none;background:#0a1130;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:grid;place-items:center;font-size:30px;overflow:hidden;outline:2px solid var(--gold)}
+.hex img{width:100%;height:100%;object-fit:cover}
+.hname{font-size:21px;font-weight:700;line-height:1.1}
+.hmeta{color:var(--mut);font-size:14px}
+.hid{font-family:Orbitron;font-size:11px;color:var(--cyan);letter-spacing:.06em}
+.meter{display:grid;grid-template-columns:118px 1fr 64px;gap:6px;align-items:center;font-size:14px;margin:4px 0}
+.meter .tr{height:9px;background:rgba(255,255,255,.07);position:relative}
+.meter .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0}
+.meter .tr i.pre{background:var(--pre)}.meter .tr i.post{background:var(--post);top:auto;height:4px;bottom:-6px}
+.meter .n{text-align:right;font-family:Orbitron;font-size:12px}
+.meter .lab{color:var(--mut)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.legend{display:flex;gap:14px;font-size:14px;color:var(--mut);align-items:center}
+.legend i{display:inline-block;width:14px;height:8px;margin-right:5px;border-radius:2px}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(3,6,16,.82);display:none;z-index:20;overflow:auto;padding:16px}
+.modal.on{display:block}
+.mbox{max-width:980px;margin:0 auto}
+.mclose{position:sticky;top:0;float:right;z-index:2}
+.sec{margin-top:12px}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 16px}
+.kv div{border-bottom:1px dashed var(--line);padding:5px 0;font-size:15px}
+.kv span{display:block;color:var(--mut);font-size:12.5px}
+.qa{padding:7px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.qa span{display:block;color:var(--mut);font-size:13px}
+.qa .post{color:#e7c27a}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th,table.t td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+table.t th{font-family:Orbitron;font-size:11px;color:var(--gold);letter-spacing:.06em;position:sticky;top:0;background:#0f1733}
+.tablewrap{overflow:auto;max-height:70vh}
+.note{color:var(--mut);font-size:13px;margin-top:8px}
+.empty{color:var(--mut);text-align:center;padding:30px}
+.loading{position:fixed;inset:0;display:none;place-items:center;background:rgba(3,6,16,.7);z-index:30;font-family:Orbitron;color:var(--cyan);letter-spacing:.2em}
+.loading.on{display:grid}
+.tip{position:fixed;pointer-events:none;background:#111a3d;border:1px solid var(--gold);padding:6px 10px;font-size:13px;z-index:40;display:none;max-width:260px}
+@media print{body{background:#fff;color:#000}.tools,.top .seg,.ghost,.btn{display:none}}
+</style>
+</head>
+<body>
+<section id="login">
+  <div class="panel" style="width:min(420px,100%);padding:28px 22px">
+    <h1 class="logo">HERO<br>DASHBOARD</h1>
+    <div class="sub">SKI AIR NGAWI · WAR ROOM FASILITATOR</div>
+    <input class="pin" id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••••" aria-label="PIN fasilitator">
+    <div class="err" id="perr"></div>
+    <button class="btn" id="enter" style="width:100%">▶ MASUK WAR ROOM</button>
+    <p class="note" style="text-align:center">Khusus Tim Fasilitator. Data atlet bersifat rahasia.</p>
+  </div>
+</section>
+
+<div id="app">
+  <div class="top">
+    <div class="ttl"><b>HERO DASHBOARD</b><small id="upd">Outbound Ski Air Ngawi by Kelas Malam Production</small></div>
+    <div class="seg" role="tablist">
+      <button class="ghost on" data-m="PRE">PRE TEST</button>
+      <button class="ghost" data-m="POST">POST TEST</button>
+      <button class="ghost" data-m="CMP">PRE vs POST</button>
+    </div>
+    <button class="ghost" id="refresh">↻ REFRESH</button>
+    <button class="ghost" id="logout">⎋ KELUAR</button>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="grid2">
+    <div class="panel"><h3>⚠ PERLU PERHATIAN</h3><ul class="alerts" id="alerts"></ul></div>
+    <div class="panel"><h3>🧭 PROFIL MOTIVASI TIM</h3><div id="motdist"></div><div class="note">Dari 6 soal forced-choice. Internal kuat = sebagian besar pilihan intrinsik / teridentifikasi.</div></div>
+    <div class="panel"><h3>🔥 SUMBER SEMANGAT UTAMA</h3><div id="srcdist"></div></div>
+    <div class="panel"><h3>🌙 RISIKO GAYA HIDUP</h3><div id="riskdist"></div><div class="note">Tidur larut, screen time, nongkrong malam, cafe, game, belanja gadget/lifestyle.</div></div>
+  </div>
+
+  <div class="panel">
+    <h3>🛡️ ROSTER HERO</h3>
+    <div class="tools">
+      <input id="q" placeholder="Cari nama, sekolah, Hero ID…" aria-label="Cari">
+      <select id="sort" aria-label="Urutkan">
+        <option value="nama">Urut: Nama</option>
+        <option value="passion_idx">Passion tertinggi</option>
+        <option value="mot_otonom_pct">Motivasi internal tertinggi</option>
+        <option value="risiko_gaya_hidup_idx">Risiko gaya hidup tertinggi</option>
+        <option value="distres_pct">Distres tertinggi</option>
+        <option value="coping_idx">Coping terendah</option>
+      </select>
+      <button class="ghost" id="viewTbl">▦ TABEL</button>
+      <button class="ghost" id="csv">⬇ CSV</button>
+      <span class="legend" id="lg" style="display:none"><span><i style="background:var(--pre)"></i>PRE</span><span><i style="background:var(--post)"></i>POST</span></span>
+    </div>
+    <div id="roster" class="roster"></div>
+    <div id="tbl" class="tablewrap" style="display:none"></div>
+  </div>
+  <p class="note">Indeks adalah alat skrining untuk fasilitator, bukan diagnosis. Hero dengan status "Prioritas ngobrol 1-on-1" sebaiknya diajak bicara secara pribadi dan, bila perlu, dirujuk ke psikolog.</p>
+</div>
+
+<div class="modal" id="modal"><div class="mbox"><button class="btn mclose" id="mclose">✕ TUTUP</button><div id="mbody"></div></div></div>
+<div class="loading" id="loading">MEMUAT DATA HERO…</div>
+<div class="tip" id="tip"></div>
+
+<script src="config.js"></script>
+<script>
+(function(){
+const EP=(window.SURVEY_CONFIG||{}).ENDPOINT;
+const $=s=>document.querySelector(s);
+let D={pre:[],post:[],photos:{}}, MODE="PRE", TABLE=false;
+
+const METERS=[
+  ["passion_idx","Passion ski air",false],
+  ["mot_otonom_pct","Motivasi internal",false],
+  ["disiplin_idx","Disiplin",false],
+  ["coping_idx","Coping mental",false],
+  ["risiko_gaya_hidup_idx","Risiko gaya hidup",true],
+  ["distres_pct","Distres (2 mgg)",true]
+];
+const MENTAL={m1:"Susah tidur",m2:"Capek / lemas",m3:"Cemas berlebihan",m4:"Mudah marah",m5:"Sedih / tidak semangat",m6:"Susah konsentrasi",m7:"Kepikiran omongan orang",m8:"Merasa sendirian",m9:"Bangga diri (positif)",m10:"Bangun semangat (positif)"};
+const FREQ=["Tidak pernah","1–3 hari","> separuh hari","Hampir tiap hari"], FS=["Tidak","1–3 hr","½+ hr","Tiap hr"];
+
+function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function num(v){const n=parseFloat(v);return isNaN(n)?null:n;}
+function avg(a){a=a.map(num).filter(v=>v!=null);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null;}
+function f0(v){return v==null?"–":Math.round(v);}
+
+// ---------- login ----------
+async function load(pin,quiet){
+  if(!EP){ $("#perr").textContent="Endpoint belum diatur di config.js"; return; }
+  $("#loading").classList.add("on");
+  try{
+    const r=await fetch(EP+"?action=dash&pin="+encodeURIComponent(pin)+"&t="+Date.now());
+    const j=await r.json();
+    if(!j.ok){ sessionStorage.removeItem("dpin"); showLogin(); $("#perr").textContent=j.error||"Gagal"; return; }
+    sessionStorage.setItem("dpin",pin);
+    D=j; $("#login").style.display="none"; $("#app").style.display="block";
+    $("#upd").textContent=`Update ${new Date(j.at).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"})} · ${j.pre.length} hero PRE · ${j.post.length} hero POST · Outbound Ski Air Ngawi by Kelas Malam Production`;
+    render();
+  }catch(e){ if(!quiet){ $("#perr").textContent="Tidak bisa terhubung. Cek sinyal lalu coba lagi."; } showLogin(); }
+  finally{ $("#loading").classList.remove("on"); }
+}
+function showLogin(){ $("#login").style.display="grid"; $("#app").style.display="none"; }
+$("#enter").onclick=()=>{ const p=$("#pin").value.trim(); if(p) load(p); };
+$("#pin").onkeydown=e=>{ if(e.key==="Enter") $("#enter").click(); };
+$("#refresh").onclick=()=>load(sessionStorage.getItem("dpin")||"");
+$("#logout").onclick=()=>{ sessionStorage.removeItem("dpin"); D={pre:[],post:[],photos:{}}; $("#pin").value=""; showLogin(); };
+if(sessionStorage.getItem("dpin")) load(sessionStorage.getItem("dpin"),true);
+
+document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{ MODE=b.dataset.m; document.querySelectorAll("[data-m]").forEach(x=>x.classList.toggle("on",x===b)); render(); });
+$("#q").oninput=render; $("#sort").onchange=render;
+$("#viewTbl").onclick=()=>{ TABLE=!TABLE; $("#viewTbl").classList.toggle("on",TABLE); render(); };
+
+// ---------- helpers ----------
+function rows(){ return MODE==="POST"?D.post:D.pre; }
+function postOf(id){ return D.post.find(r=>r.hero_id===id); }
+function preOf(id){ return D.pre.find(r=>r.hero_id===id); }
+function status(r){
+  const out=[];
+  const dl=String(r.distres_label||"");
+  if(dl.startsWith("Prioritas")) out.push(["crit","⛑ Prioritas 1-on-1"]); else if(dl.startsWith("Perlu")) out.push(["warn","△ Distres perlu perhatian"]);
+  if(r.risiko_label==="Tinggi") out.push(["crit","🌙 Risiko gaya hidup tinggi"]); else if(r.risiko_label==="Sedang") out.push(["warn","🌙 Risiko sedang"]);
+  if(String(r.mot_profil||"").startsWith("Amotivasi")) out.push(["crit","⚡ Amotivasi"]); else if(r.mot_profil==="Dominan eksternal") out.push(["warn","⚡ Motivasi eksternal"]);
+  const v=String(r.validitas||"");
+  if(v.startsWith("Rendah")) out.push(["crit","✎ Validitas rendah"]); else if(v.startsWith("Cek")) out.push(["warn","✎ Cek validitas"]);
+  if(!out.length) out.push(["good","✓ Aman"]);
+  return out;
+}
+function chips(r){ return status(r).map(([c,t])=>`<span class="chip ${c}">${esc(t)}</span>`).join(""); }
+function photo(id){ const p=D.photos&&D.photos[id]; return p?`<img src="${p}" alt="">`:"👤"; }
+function bars(map,total){
+  const e=Object.entries(map).sort((a,b)=>b[1]-a[1]); if(!e.length) return `<div class="empty">Belum ada data</div>`;
+  const max=Math.max(...e.map(x=>x[1]));
+  return e.map(([k,v])=>`<div class="hb" data-tip="${esc(k)}: ${v} hero (${Math.round(v/total*100)}%)"><span>${esc(k)}</span><div class="tr"><i style="width:${v/max*100}%"></i></div><span class="n">${v}</span></div>`).join("");
+}
+function count(rs,key){ const m={}; rs.forEach(r=>{const k=r[key]||"(kosong)"; m[k]=(m[k]||0)+1;}); return m; }
+
+// ---------- render ----------
+function render(){
+  const rs=rows(); const cmp=MODE==="CMP";
+  $("#lg").style.display=cmp?"flex":"none";
+  // KPIs
+  const K=[["Hero terdaftar",null],["Senang ski air (1–10)","senang_ski"],...METERS.map(m=>[m[1]+(m[2]?" ↓":""),m[0]])];
+  $("#kpis").innerHTML=K.map(([lab,key])=>{
+    if(!key){ const v=cmp?`${D.pre.length}<small> / ${D.post.length}</small>`:rs.length; return `<div class="kpi"><div class="k">${lab}${cmp?" (PRE / POST)":""}</div><div class="v">${v}</div></div>`; }
+    const a=avg(D.pre.map(r=>r[key])), b=avg(D.post.map(r=>r[key]));
+    if(cmp){ const d=(a!=null&&b!=null)?b-a:null; return `<div class="kpi"><div class="k">${lab}</div><div class="v">${f0(a)}<small> → ${f0(b)}</small></div><div class="d">${d==null?"Menunggu post test":(d>=0?"▲ +":"▼ ")+(Math.round(d*10)/10)}</div></div>`; }
+    const v=avg(rs.map(r=>r[key])); return `<div class="kpi"><div class="k">${lab}</div><div class="v">${key==="senang_ski"&&v!=null?(Math.round(v*10)/10):f0(v)}</div></div>`;
+  }).join("");
+  // panels (based on PRE in CMP mode)
+  const base=cmp?D.pre:rs;
+  const al=base.map(r=>({r,s:status(r).filter(x=>x[0]!=="good")})).filter(x=>x.s.length).sort((a,b)=>b.s.filter(x=>x[0]==="crit").length-a.s.filter(x=>x[0]==="crit").length);
+  $("#alerts").innerHTML=al.length?al.map(({r,s})=>`<li data-id="${esc(r.hero_id)}"><div class="hex" style="width:38px;height:38px;font-size:16px;outline-width:1px">${photo(r.hero_id)}</div><div style="flex:1"><b>${esc(r.panggilan||r.nama)}</b> <span class="hmeta">${esc(r.nama)}</span><div class="chips" style="margin-top:4px">${s.map(([c,t])=>`<span class="chip ${c}">${esc(t)}</span>`).join("")}</div></div></li>`).join(""):`<li class="empty" style="cursor:default">Belum ada hero yang perlu perhatian khusus</li>`;
+  $("#motdist").innerHTML=bars(count(base,"mot_profil"),base.length||1);
+  $("#srcdist").innerHTML=bars(count(base,"mot_sumber_utama"),base.length||1);
+  $("#riskdist").innerHTML=bars(count(base,"risiko_label"),base.length||1);
+  // roster
+  const q=$("#q").value.toLowerCase(), so=$("#sort").value;
+  let list=(cmp?D.pre:rs).filter(r=>!q||[r.nama,r.panggilan,r.sekolah,r.hero_id].join(" ").toLowerCase().includes(q));
+  list.sort((a,b)=> so==="nama"?String(a.nama).localeCompare(String(b.nama)) : so==="coping_idx"?(num(a[so])??999)-(num(b[so])??999) : (num(b[so])??-1)-(num(a[so])??-1));
+  if(TABLE){ $("#roster").style.display="none"; $("#tbl").style.display="block"; $("#tbl").innerHTML=table(list); }
+  else{ $("#tbl").style.display="none"; $("#roster").style.display="grid";
+    $("#roster").innerHTML=list.length?list.map(r=>card(r,cmp)).join(""):`<div class="empty">${MODE==="POST"?"Post test belum ada data. Nanti muncul otomatis setelah survey akhir diisi.":"Belum ada hero yang cocok."}</div>`; }
+  document.querySelectorAll("[data-id]").forEach(el=>el.onclick=()=>detail(el.dataset.id));
+  bindTips();
+}
+function meterRow(lab,a,b,lowGood,cmp){
+  const pa=num(a), pb=num(b);
+  return `<div class="meter" data-tip="${esc(lab)}: PRE ${f0(pa)}${cmp?" · POST "+f0(pb):""}${lowGood?" (makin rendah makin baik)":""}"><span class="lab">${esc(lab)}${lowGood?" ↓":""}</span><div class="tr"><i class="pre" style="width:${pa??0}%"></i>${cmp&&pb!=null?`<i class="post" style="width:${pb}%"></i>`:""}</div><span class="n">${f0(pa)}${cmp&&pb!=null?"→"+f0(pb):""}</span></div>`;
+}
+function card(r,cmp){
+  const p=cmp?postOf(r.hero_id):null;
+  return `<div class="panel hero" data-id="${esc(r.hero_id)}">
+    <div class="hhead"><div class="hex">${photo(r.hero_id)}</div><div><div class="hname">${esc(r.panggilan||r.nama)}</div><div class="hmeta">${esc(r.nama)} · Kelas ${esc(r.kelas)}</div><div class="hmeta">${esc(r.sekolah)}</div><div class="hid">${esc(r.hero_id)}</div></div></div>
+    <div class="meter"><span class="lab">Senang ski air</span><div class="tr"><i class="pre" style="width:${(num(r.senang_ski)||0)*10}%"></i>${p?`<i class="post" style="width:${(num(p.senang_ski)||0)*10}%"></i>`:""}</div><span class="n">${esc(r.senang_ski)}${p?"→"+esc(p.senang_ski):""}/10</span></div>
+    ${METERS.map(([k,lab,low])=>meterRow(lab,r[k],p&&p[k],low,!!p)).join("")}
+    <div class="chips">${chips(p||r)}</div>
+    ${cmp&&!p?`<div class="note">Post test belum diisi</div>`:""}
+  </div>`;
+}
+const TCOLS=[["hero_id","Hero ID"],["nama","Nama"],["panggilan","Panggilan"],["kelas","Kelas"],["sekolah","Sekolah"],["senang_ski","Senang"],["passion_idx","Passion"],["mot_profil","Profil motivasi"],["mot_otonom_pct","Motivasi internal"],["mot_RAI","RAI"],["mot_sumber_utama","Sumber semangat"],["disiplin_idx","Disiplin"],["risiko_gaya_hidup_idx","Risiko GH"],["risiko_label","Label risiko"],["coping_idx","Coping"],["distres_skor","Distres"],["distres_label","Status distres"],["dukungan_ortu_tipe","Pola ortu"],["validitas","Validitas"]];
+function table(list){
+  return `<table class="t"><thead><tr>${TCOLS.map(c=>`<th>${c[1]}</th>`).join("")}${MODE==="CMP"?"<th>POST: Passion</th><th>POST: Motivasi int.</th><th>POST: Distres</th>":""}</tr></thead><tbody>${list.map(r=>{const p=postOf(r.hero_id);return `<tr data-id="${esc(r.hero_id)}" style="cursor:pointer">${TCOLS.map(c=>`<td>${esc(r[c[0]])}</td>`).join("")}${MODE==="CMP"?`<td>${esc(p?.passion_idx??"–")}</td><td>${esc(p?.mot_otonom_pct??"–")}</td><td>${esc(p?.distres_skor??"–")}</td>`:""}</tr>`;}).join("")}</tbody></table>`;
+}
+$("#csv").onclick=()=>{
+  const rs=MODE==="POST"?D.post:D.pre; if(!rs.length) return;
+  const keys=Object.keys(rs[0]).filter(k=>k!=="ua");
+  const csv=[keys.join(",")].concat(rs.map(r=>keys.map(k=>`"${String(r[k]??"").replace(/"/g,'""')}"`).join(","))).join("\n");
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(["﻿"+csv],{type:"text/csv"})); a.download=`hero_ski_air_${MODE==="POST"?"POST":"PRE"}.csv`; a.click();
+};
+
+// ---------- detail ----------
+function detail(id){
+  const r=preOf(id)||postOf(id), p=postOf(id); if(!r) return;
+  const kv=(pairs)=>`<div class="kv">${pairs.map(([k,lab])=>`<div><span>${lab}</span>${esc(r[k]??"–")}${p&&p!==r&&p[k]!=null&&p[k]!==""&&p[k]!==r[k]?` <span class="post" style="display:inline;color:#e7c27a">→ ${esc(p[k])}</span>`:""}</div>`).join("")}</div>`;
+  const qa=(pairs)=>pairs.map(([k,lab])=>`<div class="qa"><span>${lab}</span>${esc(r[k]??"–")}${p&&p!==r&&p[k]?`<div class="post">POST: ${esc(p[k])}</div>`:""}</div>`).join("");
+  const mot=[["mot_intrinsik","Intrinsik (menikmati)"],["mot_identified","Teridentifikasi (penting buatku)"],["mot_introjeksi","Introjeksi (rasa bersalah / gengsi)"],["mot_eksternal","Eksternal (hadiah / hukuman)"],["mot_amotivasi","Amotivasi"]];
+  const mental=Object.keys(MENTAL).map(k=>{const v=num(r["mental_"+k]); const pv=p?num(p["mental_"+k]):null; return `<div class="meter" data-tip="${MENTAL[k]}: ${v==null?"–":FREQ[v]}"><span class="lab">${MENTAL[k]}</span><div class="tr"><i class="pre" style="width:${(v??0)/3*100}%"></i>${pv!=null?`<i class="post" style="width:${pv/3*100}%"></i>`:""}</div><span class="n">${v==null?"–":FS[v]}${pv!=null&&pv!==v?"→"+FS[pv]:""}</span></div>`;}).join("");
+  $("#mbody").innerHTML=`
+  <div class="panel"><div class="hhead"><div class="hex" style="width:110px;height:110px">${photo(id)}</div><div style="flex:1"><div class="hname" style="font-size:28px">${esc(r.panggilan)} <span class="hmeta">${esc(r.nama)}</span></div><div class="hid" style="font-size:14px">${esc(id)}</div><div class="hmeta">${esc(r.sekolah)} · Kelas ${esc(r.kelas)} · ${esc(r.gender)} · lahir ${esc(r.tgl_lahir)}</div><div class="chips">${chips(p||r)}</div></div></div>
+    ${p?`<div class="legend"><span><i style="background:var(--pre)"></i>PRE</span><span><i style="background:var(--post)"></i>POST</span></div>`:""}
+    <div class="meter"><span class="lab">Senang ski air</span><div class="tr"><i class="pre" style="width:${(num(r.senang_ski)||0)*10}%"></i>${p?`<i class="post" style="width:${(num(p.senang_ski)||0)*10}%"></i>`:""}</div><span class="n">${esc(r.senang_ski)}${p?"→"+esc(p.senang_ski):""}/10</span></div>
+    ${METERS.map(([k,lab,low])=>meterRow(lab,r[k],p&&p[k],low,!!p)).join("")}
+  </div>
+  <div class="grid2 sec">
+    <div class="panel"><h3>🧭 MOTIVASI</h3>${mot.map(([k,lab])=>`<div class="hb"><span>${lab}</span><div class="tr"><i style="width:${(num(r[k])||0)/6*100}%"></i></div><span class="n">${esc(r[k])}${p?"→"+esc(p[k]):""}</span></div>`).join("")}
+      <div class="note">Profil: <b>${esc(r.mot_profil)}</b> · RAI ${esc(r.mot_RAI)} (−12 s/d +12) · Sumber semangat: ${esc(r.mot_sumber_utama)}</div></div>
+    <div class="panel"><h3>🧠 KONDISI MENTAL (2 MINGGU)</h3>${mental}<div class="note">Distres ${esc(r.distres_skor)}/30 · ${esc(r.distres_label)} · Cek perhatian ${r.mental_v_att==="Lebih dari separuh hari"?"lulus":"gagal"}</div></div>
+  </div>
+  <div class="panel sec"><h3>🛡️ BIODATA & LATIHAN</h3>${kv([["alamat","Alamat"],["wa","WA"],["tinggi","Tinggi (cm)"],["berat","Berat (kg)"],["lama_ski","Lama ski air"],["nomor","Nomor"],["prestasi","Prestasi tertinggi"],["latihan_mgg","Latihan / minggu"]])}</div>
+  <div class="grid2 sec">
+    <div class="panel"><h3>🏠 KELUARGA</h3>${kv([["tinggal","Tinggal dengan"],["anak_ke","Anak ke"],["jml_saudara","Dari … bersaudara"],["kerja_ayah","Pekerjaan ayah"],["kerja_ibu","Pekerjaan ibu"],["ortu_nonton","Ortu nonton (1 bln)"],["ortu_kalah","Reaksi ortu saat kalah"],["dukungan_ortu_tipe","Pola dukungan"],["ngobrol_ortu","Ngobrol santai (1 mgg)"],["uang_saku","Uang saku / hari"],["tugas_rumah","Tugas rumah"]])}</div>
+    <div class="panel"><h3>🎓 SEKOLAH</h3>${kv([["rapor","Rata-rata rapor"],["mapel_suka","Mapel favorit"],["mapel_sulit","Mapel sulit"],["izin_sekolah","Izin karena ski"],["pr","PR dikerjakan sendiri"],["teman_sekolah","Pertemanan"],["guru","Sikap guru"],["ekskul","Ekskul"]])}</div>
+  </div>
+  <div class="panel sec"><h3>⏰ KEBIASAAN HARIAN (7 HARI TERAKHIR)</h3>${kv([["tidur","Jam tidur"],["bangun","Jam bangun"],["screen","Screen time"],["apps","Aplikasi teratas"],["game_jam","Game hari libur"],["malam","Malam di luar > 21.00"],["cafe","Nongkrong cafe (1 bln)"],["sarapan","Sarapan"],["latihan_mandiri","Latihan mandiri (2 mgg)"],["telat","Telat / izin dari 10 latihan"],["bolos_alasan","Alasan bolos"],["rokok","Rokok / vape di tongkrongan"],["dana","Kalau dapat Rp1 juta"]])}</div>
+  <div class="grid2 sec">
+    <div class="panel"><h3>🌊 ORIGIN & PASSION</h3>${kv([["kenal","Kenal ski air dari"],["alasan_awal","Alasan awal"],["batal","Kalau latihan batal"],["video","Nonton video ski (1 bln)"],["berhenti","Kalau boleh berhenti"],["passion_lain","Passion lain"],["pilih_satu","Fokus 1 tahun"]])}</div>
+    <div class="panel"><h3>⚔️ SITUASI LAPANGAN</h3>${qa([["sjt1","Deg-degan sebelum lomba"],["sjt2","Jatuh di run pertama"],["sjt3","Ditegur keras pelatih"],["sjt4","Diajak nongkrong malam"],["sjt5","Alarm 04.30"],["sjt6","Teman lebih dipuji"]])}<div class="note">Coping ${esc(r.coping_idx)} · Yakin podium (0–3): ${esc(r.efikasi_podium)} · Curhat ke: ${esc(r.curhat)}</div></div>
+  </div>
+  <div class="grid2 sec">
+    <div class="panel"><h3>🏆 MASA DEPAN</h3>${kv([["cita","Cita-cita"],["cita_alasan","Alasan"],["rencana","5 tahun lagi"],["target_ski","Target ski air"],["target_tulis","Target ditulis?"],["skor_tahu","Tahu skor terbaik"],["ski_cita","Ski air untuk cita-cita"]])}</div>
+    <div class="panel"><h3>💬 SUARA HERO</h3>${qa([["semangat_open","Paling bikin semangat"],["malas_open","Paling bikin malas"],["harap","Harapan dari outbound"]])}</div>
+  </div>
+  <div class="panel sec"><h3>✎ VALIDITAS JAWABAN</h3>${kv([["validitas","Status"],["val_lie","Lie scale (0–4)"],["val_infrequency","Jawaban mustahil"],["val_attention_ok","Lulus cek perhatian (1=ya)"],["val_straightline","Jawaban seragam (1=ya)"],["durasi_detik","Durasi (detik)"],["val_jujur_self","Pengakuan jujur"]])}
+    <div class="note">Validitas rendah tidak berarti atlet berbohong. Gunakan sebagai bahan ngobrol, bukan vonis.</div></div>`;
+  $("#modal").classList.add("on"); $("#modal").scrollTop=0; bindTips();
+}
+$("#mclose").onclick=()=>$("#modal").classList.remove("on");
+$("#modal").onclick=e=>{ if(e.target.id==="modal") $("#modal").classList.remove("on"); };
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") $("#modal").classList.remove("on"); });
+
+function bindTips(){ const t=$("#tip"); document.querySelectorAll("[data-tip]").forEach(el=>{ el.onmousemove=e=>{ t.textContent=el.dataset.tip; t.style.display="block"; t.style.left=Math.min(innerWidth-270,e.clientX+14)+"px"; t.style.top=(e.clientY+14)+"px"; }; el.onmouseleave=()=>t.style.display="none"; }); }
+})();
+</script>
+</body>
+</html>

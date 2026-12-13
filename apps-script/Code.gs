@@ -19,6 +19,7 @@ function setup() {
 }
 
 function doGet(e) {
+  if (e && e.parameter && e.parameter.action === 'dash') return dash_(e);
   if (e && e.parameter && e.parameter.id) { // cek apakah Hero ID sudah ada (untuk post-test)
     const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('PRE');
     const found = sh && sh.getLastRow() > 1 && sh.getDataRange().getValues().some(r => r.indexOf(e.parameter.id) > -1);
@@ -116,6 +117,45 @@ function refreshSummary_() {
   rules.push(SpreadsheetApp.newConditionalFormatRule().whenTextStartsWith('Prioritas').setBackground('#f4c7c3').setBold(true).setRanges([disR]).build());
   dst.setConditionalFormatRules(rules);
   dst.autoResizeColumns(1, SUMMARY_COLS.length);
+}
+
+/** DASHBOARD: data hanya keluar kalau PIN benar (PIN disimpan di Script Properties, tidak ada di GitHub). */
+function dash_(e) {
+  const cache = CacheService.getScriptCache();
+  const fails = Number(cache.get('pin_fail') || 0);
+  if (fails >= 10) return json_({ ok: false, error: 'Terlalu banyak percobaan. Coba lagi 10 menit lagi.' });
+  const pin = PropertiesService.getScriptProperties().getProperty('DASH_PIN');
+  if (!pin || String(e.parameter.pin || '') !== pin) {
+    cache.put('pin_fail', String(fails + 1), 600);
+    Utilities.sleep(1500);
+    return json_({ ok: false, error: 'PIN salah' });
+  }
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const read = n => {
+    const sh = ss.getSheetByName(n);
+    if (!sh || sh.getLastRow() < 2) return [];
+    const v = sh.getDataRange().getValues(); const h = v[0];
+    return v.slice(1).filter(r => r[0]).map(r => { const o = {}; h.forEach((k, i) => o[k] = r[i] instanceof Date ? Utilities.formatDate(r[i], 'Asia/Jakarta', 'yyyy-MM-dd') : r[i]); return o; });
+  };
+  const pre = read('PRE'), post = read('POST');
+  const photos = {};
+  if (e.parameter.photos !== '0') {
+    pre.concat(post).forEach(o => {
+      if (!o.foto_link || photos[o.hero_id]) return;
+      try {
+        const id = (String(o.foto_link).match(/\/d\/([^/]+)/) || [])[1];
+        const b = DriveApp.getFileById(id).getBlob();
+        photos[o.hero_id] = 'data:' + b.getContentType() + ';base64,' + Utilities.base64Encode(b.getBytes());
+      } catch (err) {}
+    });
+  }
+  return json_({ ok: true, pre: pre, post: post, photos: photos, at: new Date().toISOString() });
+}
+
+/** Jalankan sekali dari editor untuk mengatur PIN dashboard. Ganti angkanya kalau mau. */
+function setPin() {
+  PropertiesService.getScriptProperties().setProperty('DASH_PIN', 'GANTI_PIN_INI');
+  return 'PIN tersimpan';
 }
 
 function getFolder_() {
