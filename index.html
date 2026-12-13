@@ -252,7 +252,9 @@ $("#startBtn").onclick=()=>{beep(440,.1,"sawtooth",.04);
 };
 
 // ---------- navigation ----------
+function visible(i){ const q=FLOW[i].q; return !q.showIf || q.showIf(S.ans); }
 function gotoQ(i,fromStart){
+  while(i<TOTAL-1 && !visible(i)) i++;
   S.i=i;save();
   const st=FLOW[i].s;
   if(!S.stageSeen[st]){ return showStage(st); }
@@ -267,7 +269,7 @@ function showStage(si){
   show("stage"); if(si>0) sfxRank(); else sfxNext();
   $("#stgGo").onclick=()=>{S.stageSeen[si]=true;save();sfxNext();renderQ();show("game");};
 }
-$("#backBtn").onclick=()=>{ if(S.i>0){ S.i--; save(); renderQ(); beep(330,.05);} else show("lobby"); };
+$("#backBtn").onclick=()=>{ if(S.i>0){ let j=S.i-1; while(j>0&&!visible(j)) j--; S.i=j; save(); renderQ(); beep(330,.05);} else show("lobby"); };
 $("#nextBtn").onclick=next;
 function next(){
   if(CROP&&$("#cropOk")){ $("#cropOk").click(); }
@@ -282,6 +284,8 @@ function autoNext(){ clearTimeout(autoT); autoT=setTimeout(next,380); }
 function validate(q){
   const a=S.ans[q.id];
   if(q.optional) return "";
+  const oi=q.opts?q.opts.findIndex(o=>o[2]==="other"):-1;
+  if(oi>-1 && (q.type==="multi"?(a||[]).includes(oi):a===oi) && !(S.ans[q.id+"_lain"]||"").trim()) return "Tulis dulu jawaban lainnya ya.";
   switch(q.type){
     case "text": case "textarea": return (a&&String(a).trim().length>=2)?"":"Isi dulu ya, Hero.";
     case "date": if(!a) return "Pilih tanggal lahir kamu."; { const y=+a.slice(0,4); return (y>1995&&y<2020)?"":"Tahun lahir kayaknya belum benar."; }
@@ -297,7 +301,7 @@ function validate(q){
 
 function shuffled(q){
   if(!q.shuffle && q.type!=="fc") return q.opts.map((o,i)=>i);
-  if(!S.order[q.id]){ let idx=q.opts.map((o,i)=>i); let last=null; if(q.fixLast) last=idx.pop();
+  if(!S.order[q.id] || S.order[q.id].length!==q.opts.length){ let idx=q.opts.map((o,i)=>i); let last=null; if(q.fixLast) last=idx.pop();
     for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}
     if(last!=null) idx.push(last); S.order[q.id]=idx; save(); }
   return S.order[q.id];
@@ -315,12 +319,13 @@ function renderQ(){
   let h=`<div class="qnum">QUEST ${S.i+1}${q.optional?" · OPSIONAL":""}</div><p class="qtext">${esc(q.q)}</p>${q.sub?`<p class="qsub">${esc(q.sub)}</p>`:""}`;
   const a=S.ans[q.id];
   if(q.type==="text") h+=`<input class="inp" id="in" maxlength="80" placeholder="${esc(q.ph||"")}" ${q.inputmode?`inputmode="${q.inputmode}"`:""} value="${esc(a||"")}">`;
-  if(q.type==="textarea") h+=`<textarea class="inp" id="in" maxlength="400" placeholder="Tulis jujur, singkat saja">${esc(a||"")}</textarea>`;
+  if(q.type==="textarea") h+=`<textarea class="inp" id="in" maxlength="400" placeholder="${esc(q.ph||"Tulis jujur, singkat saja")}">${esc(a||"")}</textarea>`;
   if(q.type==="date") h+=`<input class="inp" id="in" type="date" min="1996-01-01" max="2019-12-31" value="${esc(a||"")}">`;
   if(q.type==="single"||q.type==="fc"||q.type==="multi"){
     const ord=shuffled(q); const cls=q.cols?("c"+q.cols):"";
     h+=`<div class="opts ${cls} ${q.type==="fc"?"fc":""}">`+ord.map((oi,k)=>{const o=q.opts[oi]; const sel=q.type==="multi"?(a||[]).includes(oi):a===oi;
       return `<button class="opt ${sel?"sel":""}" data-i="${oi}">${q.type==="fc"?`<span class="tagx">${String.fromCharCode(65+k)}</span>`:""}${esc(o[0])}</button>`;}).join("")+`</div>`;
+    const ot=q.opts.findIndex(o=>o[2]==="other"); if(ot>-1){ const on=q.type==="multi"?(a||[]).includes(ot):a===ot; h+=`<input class="inp" id="otherIn" maxlength="80" placeholder="Tulis di sini…" style="display:${on?"block":"none"}" value="${esc(S.ans[q.id+"_lain"]||"")}">`; }
   }
   if(q.type==="slider"){ const v=a!=null?a:Math.round((q.min+q.max)/2);
     h+=`<div class="slider"><div class="sval" id="sv">${a!=null?v:"?"}</div><input type="range" id="in" min="${q.min}" max="${q.max}" value="${v}"><div class="slab"><span>${q.min} · ${esc(q.lo)}</span><span>${esc(q.hi)} · ${q.max}</span></div></div>`; }
@@ -350,9 +355,14 @@ function renderQ(){
   if(inp && (q.type==="text"||q.type==="textarea"||q.type==="date")){ inp.oninput=()=>{S.ans[q.id]=inp.value;save();}; if(q.type!=="date") setTimeout(()=>inp.focus(),250); inp.onkeydown=e=>{if(e.key==="Enter"&&q.type==="text"){e.preventDefault();next();}}; }
   if(q.type==="slider"){ inp.oninput=()=>{S.ans[q.id]=+inp.value;$("#sv").textContent=inp.value;save();beep(400+inp.value*60,.03);}; }
   P.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{ const oi=+b.dataset.i; sfxSel();
-    if(q.type==="multi"){ let arr=S.ans[q.id]||[]; if(arr.includes(oi)) arr=arr.filter(x=>x!==oi); else { if(arr.length>=q.max){toast(`Maksimal ${q.max} pilihan`);return;} arr.push(oi);} S.ans[q.id]=arr; b.classList.toggle("sel"); save(); }
-    else { S.ans[q.id]=oi; P.querySelectorAll(".opt").forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); save(); if(auto) autoNext(); }
+    const flag=q.opts[oi][2];
+    if(q.type==="multi"){ let arr=S.ans[q.id]||[]; if(arr.includes(oi)) arr=arr.filter(x=>x!==oi); else { if(arr.length>=q.max){toast(`Maksimal ${q.max} pilihan`);return;}
+        if(flag==="none") arr=[]; else arr=arr.filter(x=>q.opts[x][2]!=="none"); arr.push(oi);} S.ans[q.id]=arr;
+      P.querySelectorAll(".opt").forEach(x=>x.classList.toggle("sel",arr.includes(+x.dataset.i))); save(); }
+    else { S.ans[q.id]=oi; P.querySelectorAll(".opt").forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); save(); if(auto && flag!=="other") autoNext(); }
+    const oin=$("#otherIn"); if(oin){ const ot=q.opts.findIndex(o=>o[2]==="other"); const on=q.type==="multi"?(S.ans[q.id]||[]).includes(ot):S.ans[q.id]===ot; oin.style.display=on?"block":"none"; if(on&&flag==="other") setTimeout(()=>oin.focus(),50); }
   });
+  const oin0=$("#otherIn"); if(oin0) oin0.oninput=()=>{S.ans[q.id+"_lain"]=oin0.value;save();};
   P.querySelectorAll("[data-f]").forEach(el=>el.oninput=()=>{S.ans[q.id]=S.ans[q.id]||{};S.ans[q.id][el.dataset.f]=el.value.replace(/[^0-9.,]/g,"");save();});
   P.querySelectorAll(".row").forEach(row=>row.querySelectorAll("button").forEach(b=>b.onclick=()=>{ sfxSel(); S.ans[q.id]=S.ans[q.id]||{}; S.ans[q.id][row.dataset.r]=+b.dataset.o; row.querySelectorAll("button").forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); save();
     const nx=row.nextElementSibling; if(nx&&!S.ans[q.id][nx.dataset.r]&&S.ans[q.id][nx.dataset.r]!==0) setTimeout(()=>nx.scrollIntoView({behavior:"smooth",block:"center"}),150); }));
@@ -395,7 +405,7 @@ function resizeImg(file,max){ return new Promise((res,rej)=>{ const r=new FileRe
 
 // ---------- scoring ----------
 function Q(id){ for(const f of FLOW) if(f.q.id===id) return f.q; }
-function lab(id){ const q=Q(id),a=S.ans[id]; if(a==null) return ""; if(q.type==="multi") return a.map(i=>q.opts[i][0]).join(" | "); if(q.type==="single"||q.type==="fc") return q.opts[a][0]; return a; }
+function lab(id){ const q=Q(id),a=S.ans[id]; if(a==null) return ""; if(q.showIf&&!q.showIf(S.ans)) return ""; const L=i=>q.opts[i][2]==="other"?(q.opts[i][0]+": "+(S.ans[id+"_lain"]||"").trim()):q.opts[i][0]; if(q.type==="multi") return a.map(L).join(" | "); if(q.type==="single"||q.type==="fc") return L(a); return a; }
 function sc(id){ const q=Q(id),a=S.ans[id]; if(a==null) return null; const v=q.opts[a][1]; return (typeof v==="number")?v:null; }
 function avg(arr){ arr=arr.filter(v=>v!=null&&!isNaN(v)); return arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:null; }
 function r1(v){ return v==null?"":Math.round(v*10)/10; }
@@ -429,7 +439,7 @@ function compute(){
   out.risiko_gaya_hidup_idx=life==null?"":Math.round(life/3*100);
   out.risiko_label= life==null?"":life/3>=.55?"Tinggi":life/3>=.35?"Sedang":"Rendah";
   // discipline
-  const dis=avg([sc("telat"),sc("latihan_mandiri"),sc("pr"),norm(4-(sc("bangun")??4),4),sc("target_tulis"),norm(sc("tugas_rumah"),2)]);
+  const dis=avg([sc("telat"),sc("latihan_mandiri"),norm(4-(sc("bangun")??4),4),sc("target_tulis"),norm(sc("tugas_rumah"),2)]);
   out.disiplin_idx=dis==null?"":Math.round(dis/3*100);
   // coping SJT
   const cop=avg(["sjt1","sjt2","sjt3","sjt4","sjt5","sjt6"].map(sc));

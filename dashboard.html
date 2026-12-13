@@ -299,10 +299,10 @@ function detail(id){
       <div class="note">Profil: <b>${esc(r.mot_profil)}</b> · RAI ${esc(r.mot_RAI)} (−12 s/d +12) · Sumber semangat: ${esc(r.mot_sumber_utama)}</div></div>
     <div class="panel"><h3>🧠 KONDISI MENTAL (2 MINGGU)</h3>${mental}<div class="note">Distres ${esc(r.distres_skor)}/30 · ${esc(r.distres_label)} · Cek perhatian ${r.mental_v_att==="Lebih dari separuh hari"?"lulus":"gagal"}</div></div>
   </div>
-  <div class="panel sec"><h3>🛡️ BIODATA & LATIHAN</h3>${kv([["alamat","Alamat"],["wa","WA"],["tinggi","Tinggi (cm)"],["berat","Berat (kg)"],["lama_ski","Lama ski air"],["nomor","Nomor"],["prestasi","Prestasi tertinggi"],["latihan_mgg","Latihan / minggu"]])}</div>
+  <div class="panel sec"><h3>🛡️ BIODATA & LATIHAN</h3>${kv([["alamat","Alamat"],["wa","WA"],["tinggi","Tinggi (cm)"],["berat","Berat (kg)"],["lama_ski","Lama ski air"],["nomor","Nomor"],["prestasi","Prestasi tertinggi"],["prestasi_detail","Detail prestasi"]])}</div>
   <div class="grid2 sec">
     <div class="panel"><h3>🏠 KELUARGA</h3>${kv([["tinggal","Tinggal dengan"],["anak_ke","Anak ke"],["jml_saudara","Dari … bersaudara"],["kerja_ayah","Pekerjaan ayah"],["kerja_ibu","Pekerjaan ibu"],["ortu_nonton","Ortu nonton (1 bln)"],["ortu_kalah","Reaksi ortu saat kalah"],["dukungan_ortu_tipe","Pola dukungan"],["ngobrol_ortu","Ngobrol santai (1 mgg)"],["uang_saku","Uang saku / hari"],["tugas_rumah","Tugas rumah"]])}</div>
-    <div class="panel"><h3>🎓 SEKOLAH</h3>${kv([["rapor","Rata-rata rapor"],["mapel_suka","Mapel favorit"],["mapel_sulit","Mapel sulit"],["izin_sekolah","Izin karena ski"],["pr","PR dikerjakan sendiri"],["teman_sekolah","Pertemanan"],["guru","Sikap guru"],["ekskul","Ekskul"]])}</div>
+    <div class="panel"><h3>🎓 SEKOLAH</h3>${kv([["rapor","Rata-rata rapor"],["mapel_suka","Mapel favorit"],["mapel_sulit","Mapel sulit"],["izin_sekolah","Izin karena ski"],["teman_sekolah","Pertemanan"],["guru","Sikap guru"],["ekskul","Ekskul"]])}</div>
   </div>
   <div class="panel sec"><h3>⏰ KEBIASAAN HARIAN (7 HARI TERAKHIR)</h3>${kv([["tidur","Jam tidur"],["bangun","Jam bangun"],["screen","Screen time"],["apps","Aplikasi teratas"],["game_jam","Game hari libur"],["malam","Malam di luar > 21.00"],["cafe","Nongkrong cafe (1 bln)"],["sarapan","Sarapan"],["latihan_mandiri","Latihan mandiri (2 mgg)"],["telat","Telat / izin dari 10 latihan"],["bolos_alasan","Alasan bolos"],["rokok","Rokok / vape di tongkrongan"],["dana","Kalau dapat Rp1 juta"]])}</div>
   <div class="grid2 sec">
