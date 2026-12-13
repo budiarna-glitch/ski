@@ -128,7 +128,7 @@ function dash_(e) {
   if (!pin || String(e.parameter.pin || '') !== pin) {
     cache.put('pin_fail', String(fails + 1), 600);
     Utilities.sleep(1500);
-    return json_({ ok: false, error: 'PIN salah' });
+    return json_({ ok: false, error: 'Password salah' });
   }
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const read = n => {
