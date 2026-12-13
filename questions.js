@@ -78,7 +78,8 @@ window.STAGES = [
     {id:"video", type:"single", q:"Sebulan terakhir, berapa kali kamu nonton video ski air / wakeboard atas kemauan sendiri?", opts:[["Tidak pernah",0],["1–2 kali",1],["3–5 kali",2],["Lebih dari 5 kali",3]]},
     {id:"berhenti", type:"single", q:"Kalau besok orang tua dan pelatih bilang \"boleh berhenti ski air, nggak apa-apa\", kamu akan:", opts:[["Mungkin langsung berhenti",0],["Mikir dulu, bisa jadi berhenti",1],["Lanjut, tapi lebih santai",2],["Tetap lanjut, ini pilihanku sendiri",3]]},
     {id:"passion_lain", type:"multi", q:"Di luar ski air, kegiatan yang bikin kamu LUPA WAKTU:", sub:"Pilih maksimal 3", max:3, opts:[["Main game"],["Olahraga lain"],["Musik / nyanyi"],["Gambar / desain / edit video"],["Bikin konten medsos"],["Otomotif / modif motor"],["Masak"],["Baca / nulis"],["Ibadah / kajian"],["Bantu usaha keluarga"],["Nongkrong bareng teman"]]},
-    {id:"pilih_satu", type:"single", q:"Kalau 1 tahun ke depan harus pilih SATU fokus, kamu pilih:", opts:[["Ski air",3],["Kegiatan lain yang aku suka",0],["Fokus sekolah",1],["Belum tahu",1],["Lainnya (tulis sendiri)",null,"other"]]}
+    {id:"pilih_satu", type:"single", q:"Kalau 1 tahun ke depan harus pilih SATU fokus, kamu pilih:", opts:[["Ski air",3],["Kegiatan lain yang aku suka",0],["Fokus sekolah",1],["Belum tahu",1],["Lainnya (tulis sendiri)",null,"other"]]},
+    {id:"kesulitan", type:"textarea", q:"Apa saja kesulitan yang kamu rasakan sebagai atlet Ski Air Ngawi?", ph:"Contoh: susah bagi waktu dengan sekolah, capek, biaya, takut jatuh…"}
   ]
 },
 {
@@ -115,6 +116,7 @@ window.STAGES = [
       {id:"m7", t:"Kepikiran terus omongan / komentar orang tentang aku"},
       {id:"m8", t:"Merasa sendirian, nggak ada yang mengerti aku"}
     ]},
+    {id:"khawatir", type:"textarea", q:"Apa kekhawatiran terbesarmu yang paling bikin kamu overthinking atau insecure saat ini?", sub:"Boleh tentang apa saja: ski air, sekolah, keluarga, teman, penampilan, masa depan. Jawabanmu aman.", ph:"Tulis jujur, tidak akan dibagikan ke teman"},
     {id:"podium", type:"single", q:"Kalau ada 10 lomba ke depan, menurutmu berapa kali kamu bisa naik podium?", opts:[["0 kali",0],["1–3 kali",1],["4–6 kali",2],["7–10 kali",3]], cols:2},
     {id:"curhat", type:"multi", q:"Kalau ada masalah berat, biasanya kamu cerita ke:", sub:"Pilih maksimal 2", max:2, opts:[["Orang tua"],["Saudara"],["Teman"],["Pelatih"],["Guru / BK"],["Medsos"],["Dipendam sendiri"]]}
   ]
@@ -138,6 +140,7 @@ window.STAGES = [
     ]},
     {id:"semangat_open", type:"textarea", q:"Satu hal yang PALING bikin kamu semangat latihan:"},
     {id:"malas_open", type:"textarea", q:"Satu hal yang PALING bikin kamu malas latihan:"},
+    {id:"harap_teman", type:"textarea", q:"Apa harapanmu terhadap teman-teman sesama atlet di Ski Air Ngawi?", ph:"Contoh: lebih kompak, saling semangatin…"},
     {id:"harap", type:"textarea", q:"Apa yang kamu harapkan dari outbound ini?", optional:true},
     {id:"jujur", type:"single", q:"Terakhir: seberapa jujur kamu mengisi survey ini?", sub:"Jawaban ini tidak akan membuatmu dimarahi.", opts:[["100% jujur",2],["Sebagian besar jujur",1],["Ada yang asal isi",0]]}
   ]
