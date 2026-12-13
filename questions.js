@@ -25,7 +25,7 @@ window.STAGES = [
   ]
 },
 {
-  key:"base", name:"BASE CAMP", icon:"🏠", rank:"ELITE", desc:"Ceritakan markas kamu: keluarga dan rumah.",
+  key:"base", name:"HOME BASE", icon:"🏠", rank:"ELITE", desc:"Ceritakan markas kamu: keluarga dan rumah.",
   qs:[
     {id:"tinggal", type:"single", q:"Sehari-hari kamu tinggal bersama siapa?", opts:[["Ayah dan Ibu"],["Ibu saja"],["Ayah saja"],["Kakek / Nenek"],["Saudara lain"],["Asrama / kos"]]},
     {id:"saudara", type:"fields", q:"Kamu anak ke berapa?", fields:[{id:"anak_ke",label:"Anak ke-"},{id:"jml_saudara",label:"Dari ... bersaudara"}]},
@@ -139,7 +139,7 @@ window.STAGES = [
     ]},
     {id:"semangat_open", type:"textarea", q:"Satu hal yang PALING bikin kamu semangat latihan:"},
     {id:"malas_open", type:"textarea", q:"Satu hal yang PALING bikin kamu malas latihan:"},
-    {id:"harap", type:"textarea", q:"Apa yang kamu harapkan dari camp ini?", optional:true},
+    {id:"harap", type:"textarea", q:"Apa yang kamu harapkan dari outbound ini?", optional:true},
     {id:"jujur", type:"single", q:"Terakhir: seberapa jujur kamu mengisi survey ini?", sub:"Jawaban ini tidak akan membuatmu dimarahi.", opts:[["100% jujur",2],["Sebagian besar jujur",1],["Ada yang asal isi",0]]}
   ]
 }
