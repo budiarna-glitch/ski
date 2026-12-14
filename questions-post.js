@@ -23,7 +23,8 @@ window.STAGES = [
   qs:[
     {id:"nama", type:"text", q:"Nama lengkap kamu", ph:"Sama seperti survey awal"},
     {id:"panggilan", type:"text", q:"Nama panggilan", ph:"Contoh: Dimas"},
-    {id:"tgl_lahir", type:"date", q:"Tanggal lahir"}
+    {id:"tgl_lahir", type:"date", q:"Tanggal lahir"},
+    {id:"cabor", type:"single", q:"Cabor utamamu", opts:[["Ski Air"],["Dayung"],["Renang"]]}
   ]
 },
 {
@@ -48,22 +49,22 @@ window.STAGES = [
 {
   key:"niat", name:"NIAT DARI DALAM", icon:"🔥", rank:"LEGEND", desc:"Ingat lagi malam tes kekuatan otot tangan, saat kamu menyampaikan motivasimu.",
   qs:[
-    {id:"motivasi_tulis", type:"textarea", q:"Tulis ulang motivasimu ikut Ski Air / cabor ini, seperti yang kamu sampaikan saat tes kekuatan otot tangan di malam hari.", ph:"Aku latihan ski air karena…"},
+    {id:"motivasi_tulis", type:"textarea", q:"Tulis ulang motivasimu ikut Ski Air / cabormu (Dayung, Renang), seperti yang kamu sampaikan saat tes kekuatan otot tangan di malam hari.", ph:"Aku latihan ski air / dayung / renang karena…"},
     {id:"sumber", type:"single", shuffle:true, q:"Motivasi yang kamu tulis itu PALING banyak datang dari:", opts:[["Diri sendiri"],["Orang tua"],["Pelatih"],["Teman satu tim"],["Hadiah / bonus"],["Belum ada yang bikin semangat"]], fixLast:true},
     {id:"niat_berubah", type:"single", q:"Dibanding sebelum outbound, niatmu untuk latihan sekarang:", opts:[["Jauh lebih kuat",3],["Sedikit lebih kuat",2],["Sama saja",1],["Malah turun",0]]},
-    {id:"senang", type:"slider", q:"Jujur, seberapa SENANG kamu dengan ski air saat ini?", min:1, max:10, lo:"Nggak senang", hi:"Senang banget"},
+    {id:"senang", type:"slider", q:"Jujur, seberapa SENANG kamu dengan Ski Air / cabormu (Dayung, Renang) saat ini?", min:1, max:10, lo:"Nggak senang", hi:"Senang banget"},
     {id:"fc1", type:"fc", q:"Mulai sekarang, aku berangkat latihan terutama karena…", opts:[["Aku menikmati rasanya meluncur di atas air","IM"],["Latihan bikin aku makin jago, dan itu penting buatku","ID"],["Aku nggak enak hati kalau nggak datang","IJ"],["Disuruh orang tua / pelatih, kalau nggak datang bisa dimarahi","EX"]]},
     {id:"fc2", type:"fc", q:"Waktu berhasil menguasai teknik baru, yang paling bikin aku senang:", opts:[["Rasa puas karena akhirnya bisa","IM"],["Aku selangkah lebih dekat ke target","ID"],["Bisa membuktikan ke orang lain kalau aku nggak kalah","IJ"],["Dapat pujian atau hadiah","EX"]]},
     {id:"fc3", type:"fc", q:"Kalau ikut lomba, alasan utamaku:", opts:[["Mengukur kemampuan dan belajar dari atlet lain","ID"],["Malu kalau teman-teman ikut tapi aku nggak","IJ"],["Dapat bonus, uang saku, atau hadiah","EX"],["Sebenarnya nggak tahu, ikut saja karena didaftarkan","AM"]]},
     {id:"fc4", type:"fc", q:"Saat latihan berat dan capek banget, aku tetap lanjut karena:", opts:[["Aku suka tantangannya","IM"],["Aku tahu ini bagian dari proses jadi atlet bagus","ID"],["Takut dihukum atau dimarahi kalau berhenti","EX"],["Kadang aku juga nggak tahu kenapa masih lanjut","AM"]]},
-    {id:"fc5", type:"fc", q:"Yang paling sering aku pikirkan tentang ski air:", opts:[["Pengen cepat-cepat main air lagi","IM"],["Jangan sampai mengecewakan orang tua","IJ"],["Hadiah atau fasilitas yang bisa aku dapat","EX"],["Rasanya buang waktu, mending main yang lain","AM"]]},
-    {id:"fc6", type:"fc", q:"Kalau TIDAK ADA lomba dan hadiah sama sekali, aku:", opts:[["Tetap pengen main ski air karena seru","IM"],["Tetap latihan biar badan dan mentalku kuat","ID"],["Mungkin tetap ikut biar nggak dibilang malas","IJ"],["Kemungkinan besar berhenti","AM"]]}
+    {id:"fc5", type:"fc", q:"Yang paling sering aku pikirkan tentang Ski Air / cabormu (Dayung, Renang):", opts:[["Pengen cepat-cepat main air lagi","IM"],["Jangan sampai mengecewakan orang tua","IJ"],["Hadiah atau fasilitas yang bisa aku dapat","EX"],["Rasanya buang waktu, mending main yang lain","AM"]]},
+    {id:"fc6", type:"fc", q:"Kalau TIDAK ADA lomba dan hadiah sama sekali, aku:", opts:[["Tetap pengen latihan ski air / cabormu karena seru","IM"],["Tetap latihan biar badan dan mentalku kuat","ID"],["Mungkin tetap ikut biar nggak dibilang malas","IJ"],["Kemungkinan besar berhenti","AM"]]}
   ]
 },
 {
   key:"loot", name:"LOOT & SKILL", icon:"🎒", rank:"MYTHIC", desc:"Item dan skill apa yang kamu bawa pulang dari outbound?",
   qs:[
-    {id:"skill", type:"multi", q:"Skill yang kamu dapat dari outbound", sub:"Boleh pilih lebih dari satu (maks 6)", max:6, opts:[["Kerja sama tim"],["Komunikasi"],["Kepemimpinan"],["Disiplin dan tepat waktu"],["Tenang dan atur emosi saat tegang"],["Percaya diri"],["Tahan godaan (HP, nongkrong, mager)"],["Fokus dan konsentrasi"],["Pantang menyerah"],["Menghargai teman"],["Lainnya",null,"other"]]},
+    {id:"skill", type:"multi", q:"Skill yang kamu dapat dari outbound", sub:"Boleh pilih lebih dari satu (maks 6)", max:6, opts:[["Kerja sama tim"],["Komunikasi"],["Kepemimpinan"],["Disiplin dan tepat waktu"],["Tenang dan atur emosi saat tegang"],["Percaya diri"],["Mengatasi over confidence"],["Mengatasi pikiran blank / buntu"],["Menemukan motivasi"],["Fokus dan konsentrasi"],["Pantang menyerah"],["Menghargai teman"],["Lainnya",null,"other"]]},
     {id:"ilmu_utama", type:"textarea", q:"SATU ilmu paling penting yang kamu bawa pulang:", ph:"Contoh: ternyata kalau kompak, misi jadi lebih gampang"},
     {id:"ilmu_pakai", type:"textarea", q:"Kapan dan di mana ilmu itu akan kamu pakai?", ph:"Contoh: waktu latihan Minggu, saat jatuh berkali-kali"}
   ]
@@ -72,7 +73,7 @@ window.STAGES = [
   key:"feedback", name:"FEEDBACK ROOM", icon:"💬", rank:"MYTHICAL", desc:"Masukanmu sangat berarti. Tulis yang sebenarnya, dengan bahasa yang sopan.",
   qs:[
     {id:"saran_trainer", type:"textarea", q:"Masukan untuk Trainer / Fasilitator outbound", sub:"Apa yang sudah bagus? Apa yang perlu ditambah atau diubah?", ph:"Tulis di sini"},
-    {id:"saran_pelatih", type:"textarea", q:"Masukan untuk Pelatih Ski Air", sub:"Tentang cara melatih, jadwal, komunikasi, atau apa saja.", ph:"Tulis di sini"},
+    {id:"saran_pelatih", type:"textarea", q:"Masukan untuk Pelatih Ski Air / cabormu (Dayung, Renang)", sub:"Tentang cara melatih, jadwal, komunikasi, atau apa saja.", ph:"Tulis di sini"},
     {id:"butuh_bantuan", type:"multi", q:"Supaya makin semangat latihan, kamu butuh dukungan dari:", sub:"Boleh lebih dari satu", max:5, opts:[["Orang tua"],["Pelatih"],["Teman satu tim"],["Guru / sekolah"],["Tidak perlu, aku bisa sendiri",null,"none"]]}
   ]
 },
@@ -81,7 +82,7 @@ window.STAGES = [
   qs:[
     {id:"perbaikan", type:"multi", q:"Perbaikan yang akan kamu lakukan mulai minggu ini", sub:"Pilih maksimal 3 yang paling penting", max:3, opts:[["Tidur sebelum jam 22.00"],["Batasi HP maksimal 2–3 jam sehari"],["Tidak nongkrong malam sebelum latihan"],["Datang latihan tepat waktu"],["Latihan mandiri minimal 3 kali seminggu"],["Sarapan sebelum latihan dan sekolah"],["Atur waktu belajar supaya nilai aman"],["Lebih berani cerita kalau ada masalah"],["Lainnya",null,"other"]]},
     {id:"janji", type:"textarea", q:"Tulis SATU janji perbaikanmu dengan kalimatmu sendiri", sub:"Mulai kapan, dan bagaimana caranya?", ph:"Contoh: Mulai Senin, HP aku taruh di luar kamar jam 21.30"},
-    {id:"target_baru", type:"text", q:"Target ski air terdekatmu", ph:"Contoh: bisa trick 360 sebelum Porprov 2027"},
+    {id:"target_baru", type:"text", q:"Target terdekatmu di Ski Air / cabormu (Dayung, Renang)", ph:"Contoh: bisa trick 360 / catatan waktu lebih cepat sebelum Porprov 2027"},
     {id:"yakin", type:"slider", q:"Seberapa YAKIN kamu bisa menjalankan janji itu?", min:1, max:10, lo:"Ragu", hi:"Yakin banget"},
     {id:"jujur", type:"single", q:"Terakhir: seberapa jujur kamu mengisi survey ini?", sub:"Jawaban ini tidak akan membuatmu dimarahi.", opts:[["100% jujur",2],["Sebagian besar jujur",1],["Ada yang asal isi",0]]}
   ]

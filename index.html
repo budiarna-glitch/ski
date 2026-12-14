@@ -7,7 +7,10 @@
 <title>PUSH RANK KE PORPROV · Survey Hero Ski Air Ngawi</title>
 <meta name="description" content="Survey awal atlet Ski Air Ngawi - Outbound Niat dari Dalam">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet"></noscript>
+<script>(function(){var n=navigator,c=n.connection||{},m=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;if(m||c.saveData||(n.deviceMemory&&n.deviceMemory<=3)||(n.hardwareConcurrency&&n.hardwareConcurrency<=4))document.documentElement.classList.add("lite");})();</script>
 <style>
 :root{--bg:#070b1a;--panel:#0f1733;--panel2:#16214a;--gold:#f6c445;--gold2:#ffdf7e;--cyan:#2ee6ff;--red:#ff4d6d;--green:#3dff9a;--txt:#e9eeff;--mut:#8f9bc7;}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -106,7 +109,11 @@ input[type=date].inp{color-scheme:dark}
 /* victory */
 #victory{text-align:center}
 .vic{font-family:Orbitron;font-weight:900;font-size:clamp(40px,13vw,72px);background:linear-gradient(180deg,#fff6c9,var(--gold),#b07a10);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 24px rgba(246,196,69,.6));margin:10px 0 0;animation:pulse 1.6s ease-in-out infinite}
-@keyframes pulse{50%{filter:drop-shadow(0 0 40px rgba(246,196,69,.9))}}
+@keyframes pulse{50%{transform:scale(1.05)}}
+.stg-i,.vic{will-change:transform}
+.lite .stg-i,.lite .vic{animation:none}
+.lite .logo,.lite .logo small,.lite .stg-i,.lite .vic{filter:none;text-shadow:0 0 14px rgba(246,196,69,.45)}
+.lite .screen.on{animation-duration:.2s}
 .card{margin:18px auto;max-width:360px;text-align:center}
 .card .pframe{margin:0 auto 12px;width:150px;height:150px}
 .heroid{font-family:Orbitron;font-size:24px;color:var(--cyan);letter-spacing:.08em;margin:6px 0}
@@ -201,8 +208,8 @@ input[type=date].inp{color-scheme:dark}
 
 <div class="toast" id="toast"></div>
 
-<script src="config.js"></script>
-<script src="questions.js"></script>
+<script src="config.js?v=4"></script>
+<script src="questions.js?v=4"></script>
 <script>
 (function(){
 const CFG = window.SURVEY_CONFIG || {};
@@ -228,10 +235,16 @@ function sfxNext(){beep(520,.05,"triangle",.05);setTimeout(()=>beep(780,.07,"tri
 function sfxRank(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.15,"triangle",.06),i*110));}
 $("#sndBtn").onclick=()=>{sound=!sound;$("#sndBtn").textContent=sound?"🔊":"🔇";};
 
-// ---------- particles ----------
-(function(){const c=$("#fx"),x=c.getContext("2d");let W,H,P=[];function rs(){W=c.width=innerWidth;H=c.height=innerHeight;}rs();addEventListener("resize",rs);
-for(let i=0;i<46;i++)P.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.8+.4,v:Math.random()*.4+.1,h:Math.random()<.5?"46,230,255":"246,196,69"});
-(function t(){x.clearRect(0,0,W,H);P.forEach(p=>{p.y-=p.v;if(p.y<-5){p.y=H+5;p.x=Math.random()*W;}x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fillStyle=`rgba(${p.h},.7)`;x.shadowBlur=8;x.shadowColor=`rgba(${p.h},1)`;x.fill();});requestAnimationFrame(t);})();})();
+// ---------- particles (ringan: sprite glow digambar sekali, 30fps, berhenti saat tab tersembunyi) ----------
+(function(){const c=$("#fx"),x=c.getContext("2d"),lite=document.documentElement.classList.contains("lite");
+const still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+let W,H,P=[];function rs(){W=c.width=innerWidth;H=c.height=innerHeight;}rs();addEventListener("resize",rs);
+function sprite(rgb){const k=document.createElement("canvas");k.width=k.height=24;const g=k.getContext("2d"),r=g.createRadialGradient(12,12,0,12,12,12);r.addColorStop(0,"rgba("+rgb+",1)");r.addColorStop(.25,"rgba("+rgb+",.75)");r.addColorStop(1,"rgba("+rgb+",0)");g.fillStyle=r;g.fillRect(0,0,24,24);return k;}
+const SP=[sprite("46,230,255"),sprite("246,196,69")];
+const N=lite?18:40;for(let i=0;i<N;i++)P.push({x:Math.random()*W,y:Math.random()*H,s:(Math.random()*1.8+.4)*5,v:(Math.random()*.4+.1)*2,k:SP[i%2]});
+function draw(){x.clearRect(0,0,W,H);for(const p of P)x.drawImage(p.k,p.x-p.s/2,p.y-p.s/2,p.s,p.s);}
+if(still){draw();return;}
+let last=0;(function t(ts){requestAnimationFrame(t);if(document.hidden||ts-last<33)return;last=ts;for(const p of P){p.y-=p.v;if(p.y<-8){p.y=H+8;p.x=Math.random()*W;}}draw();})(0);})();
 
 function show(id){document.querySelectorAll(".screen").forEach(e=>e.classList.remove("on"));$("#"+id).classList.add("on");scrollTo(0,0);}
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),1800);}
@@ -242,7 +255,7 @@ if(CFG.VICTORY_NOTE) $("#vNote").textContent=CFG.VICTORY_NOTE;
 
 // ---------- splash ----------
 const tips=["MEMUAT BATTLEFIELD…","MENYIAPKAN WAR ROOM…","MENGISI ULANG MANA…","SINKRON DENGAN MARKAS…"];
-let p=0;const lt=setInterval(()=>{p+=Math.random()*18+6;if(p>100)p=100;$("#lb").style.width=p+"%";$("#tip").textContent=tips[Math.min(3,Math.floor(p/26))];if(p>=100){clearInterval(lt);setTimeout(()=>{show("lobby");},350);}},180);
+let p=0;const lt=setInterval(()=>{p+=Math.random()*14+24;if(p>100)p=100;$("#lb").style.width=p+"%";$("#tip").textContent=tips[Math.min(3,Math.floor(p/26))];if(p>=100){clearInterval(lt);setTimeout(()=>{show("lobby");},200);}},110);
 
 if(S.i>=0 && !S.sent){$("#startBtn").textContent="▶ LANJUTKAN MATCH";$("#resumeBox").style.display="block";}
 if(S.sent){$("#startBtn").textContent="▶ LIHAT HERO ID";}
