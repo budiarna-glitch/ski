@@ -121,7 +121,19 @@ table.t th{font-family:Orbitron;font-size:11px;color:var(--gold);letter-spacing:
 
   <div class="kpis" id="kpis"></div>
 
-  <div class="grid2">
+  <div id="postview" style="display:none">
+    <div class="grid2">
+      <div class="panel"><h3>⭐ RATING PER BAGIAN (RATA-RATA BINTANG 1–5)</h3><div id="pv_rating"></div></div>
+      <div class="panel"><h3>🎒 SKILL YANG DIBAWA PULANG</h3><div id="pv_skill"></div></div>
+      <div class="panel"><h3>💗 PERASAAN SETELAH OUTBOUND</h3><div id="pv_rasa"></div></div>
+      <div class="panel"><h3>🔁 MAU IKUT LAGI?</h3><div id="pv_lagi"></div><h3 style="margin-top:14px">🔥 NIAT LATIHAN DIBANDING SEBELUMNYA</h3><div id="pv_niat"></div></div>
+      <div class="panel"><h3>🛠 JANJI PERBAIKAN YANG DIPILIH</h3><div id="pv_perb"></div></div>
+      <div class="panel"><h3>🤝 DUKUNGAN YANG DIBUTUHKAN</h3><div id="pv_bantu"></div></div>
+    </div>
+    <div class="grid2" id="pv_quotes"></div>
+  </div>
+
+  <div class="grid2" id="preview">
     <div class="panel"><h3>⚠ PERLU PERHATIAN</h3><ul class="alerts" id="alerts"></ul></div>
     <div class="panel"><h3>🧭 PROFIL MOTIVASI TIM</h3><div id="motdist"></div><div class="note">Dari 6 soal forced-choice. Internal kuat = sebagian besar pilihan intrinsik / teridentifikasi.</div></div>
     <div class="panel"><h3>🔥 SUMBER SEMANGAT UTAMA</h3><div id="srcdist"></div></div>
@@ -230,21 +242,25 @@ function count(rs,key){ const m={}; rs.forEach(r=>{const k=r[key]||"(kosong)"; m
 // ---------- render ----------
 function render(){
   const rs=rows(); const cmp=MODE==="CMP";
+  $("#postview").style.display=MODE==="POST"?"block":"none"; $("#preview").style.display=MODE==="POST"?"none":"grid";
+  if(MODE==="POST") renderPost(rs);
   $("#lg").style.display=cmp?"flex":"none";
   // KPIs
-  const K=[["Hero terdaftar",null],["Senang ski air (1–10)","senang_ski"],...METERS.map(m=>[m[1]+(m[2]?" ↓":""),m[0]])];
+  const K=MODE==="POST"?[["Hero mengisi",null],["Kepuasan total","kepuasan_idx"],["Puas (1–10)","puas_total"],["Rata-rata bintang","bintang_rata"],["Motivasi internal","mot_otonom_pct"],["Senang ski air (1–10)","senang_ski"],["Yakin jalankan janji (1–10)","yakin_janji"]]
+    : cmp?[["Hero terdaftar",null],["Senang ski air (1–10)","senang_ski"],["Motivasi internal","mot_otonom_pct"],["Intrinsik (0–6)","mot_intrinsik"],["Introjeksi (0–6)","mot_introjeksi"],["Eksternal (0–6)","mot_eksternal"],["Amotivasi (0–6)","mot_amotivasi"]]
+    : [["Hero terdaftar",null],["Senang ski air (1–10)","senang_ski"],...METERS.map(m=>[m[1]+(m[2]?" ↓":""),m[0]])];
   $("#kpis").innerHTML=K.map(([lab,key])=>{
-    if(!key){ const v=cmp?`${D.pre.length}<small> / ${D.post.length}</small>`:rs.length; return `<div class="kpi"><div class="k">${lab}${cmp?" (PRE / POST)":""}</div><div class="v">${v}</div></div>`; }
-    const a=avg(D.pre.map(r=>r[key])), b=avg(D.post.map(r=>r[key]));
-    if(cmp){ const d=(a!=null&&b!=null)?b-a:null; return `<div class="kpi"><div class="k">${lab}</div><div class="v">${f0(a)}<small> → ${f0(b)}</small></div><div class="d">${d==null?"Menunggu post test":(d>=0?"▲ +":"▼ ")+(Math.round(d*10)/10)}</div></div>`; }
-    const v=avg(rs.map(r=>r[key])); return `<div class="kpi"><div class="k">${lab}</div><div class="v">${key==="senang_ski"&&v!=null?(Math.round(v*10)/10):f0(v)}</div></div>`;
+    if(!key){ const v=cmp?`${D.pre.length}<small> / ${D.pre.filter(r=>postOf(r.hero_id)).length}</small>`:rs.length; return `<div class="kpi"><div class="k">${lab}${cmp?" (PRE / ikut POST)":""}</div><div class="v">${v}</div></div>`; }
+    const paired=cmp?D.pre.filter(r=>postOf(r.hero_id)):D.pre; const a=avg(paired.map(r=>r[key])), b=avg((cmp?paired.map(r=>postOf(r.hero_id)):D.post).map(r=>r[key]));
+    if(cmp){ const d=(a!=null&&b!=null)?b-a:null; const fx=v=>v==null?"–":(Math.abs(v)<10?Math.round(v*10)/10:Math.round(v)); return `<div class="kpi"><div class="k">${lab}</div><div class="v">${fx(a)}<small> → ${fx(b)}</small></div><div class="d">${d==null?"Menunggu post test":(d>=0?"▲ +":"▼ ")+(Math.round(d*10)/10)}</div></div>`; }
+    const v=avg(rs.map(r=>r[key])); return `<div class="kpi"><div class="k">${lab}</div><div class="v">${["senang_ski","puas_total","bintang_rata","yakin_janji"].includes(key)&&v!=null?(Math.round(v*10)/10):f0(v)}</div></div>`;
   }).join("");
   // panels (based on PRE in CMP mode)
   const base=cmp?D.pre:rs;
   const al=base.map(r=>({r,s:status(r).filter(x=>x[0]!=="good")})).filter(x=>x.s.length).sort((a,b)=>b.s.filter(x=>x[0]==="crit").length-a.s.filter(x=>x[0]==="crit").length);
   $("#alerts").innerHTML=al.length?al.map(({r,s})=>`<li data-id="${esc(r.hero_id)}"><div class="hex" style="width:38px;height:38px;font-size:16px;outline-width:1px">${photo(r.hero_id)}</div><div style="flex:1"><b>${esc(r.panggilan||r.nama)}</b> <span class="hmeta">${esc(r.nama)}</span><div class="chips" style="margin-top:4px">${s.map(([c,t])=>`<span class="chip ${c}">${esc(t)}</span>`).join("")}</div></div></li>`).join(""):`<li class="empty" style="cursor:default">Belum ada hero yang perlu perhatian khusus</li>`;
   $("#motdist").innerHTML=bars(count(base,"mot_profil"),base.length||1);
-  $("#srcdist").innerHTML=bars(count(base,"mot_sumber_utama"),base.length||1);
+  $("#srcdist").innerHTML=cmp?`<div class="note" style="margin:0 0 4px">PRE</div>${bars(count(D.pre.filter(r=>postOf(r.hero_id)),"mot_sumber_utama"),1)}<div class="note" style="margin:10px 0 4px">POST</div>${bars(count(D.post,"mot_sumber_utama"),1)}`:bars(count(base,"mot_sumber_utama"),base.length||1);
   $("#riskdist").innerHTML=bars(count(base,"risiko_label"),base.length||1);
   // roster
   const q=$("#q").value.toLowerCase(), so=$("#sort").value;
@@ -261,12 +277,13 @@ function meterRow(lab,a,b,lowGood,cmp){
   return `<div class="meter" data-tip="${esc(lab)}: PRE ${f0(pa)}${cmp?" · POST "+f0(pb):""}${lowGood?" (makin rendah makin baik)":""}"><span class="lab">${esc(lab)}${lowGood?" ↓":""}</span><div class="tr"><i class="pre" style="width:${pa??0}%"></i>${cmp&&pb!=null?`<i class="post" style="width:${pb}%"></i>`:""}</div><span class="n">${f0(pa)}${cmp&&pb!=null?"→"+f0(pb):""}</span></div>`;
 }
 function card(r,cmp){
+  if(MODE==="POST") return cardPost(r);
   const p=cmp?postOf(r.hero_id):null;
   return `<div class="panel hero" data-id="${esc(r.hero_id)}">
     <div class="hhead"><div class="hex">${photo(r.hero_id)}</div><div><div class="hname">${esc(r.panggilan||r.nama)}</div><div class="hmeta">${esc(r.nama)} · Kelas ${esc(r.kelas)}</div><div class="hmeta">${esc(r.sekolah)}</div><div class="hid">${esc(r.hero_id)}</div></div></div>
     <div class="meter"><span class="lab">Senang ski air</span><div class="tr"><i class="pre" style="width:${(num(r.senang_ski)||0)*10}%"></i>${p?`<i class="post" style="width:${(num(p.senang_ski)||0)*10}%"></i>`:""}</div><span class="n">${esc(r.senang_ski)}${p?"→"+esc(p.senang_ski):""}/10</span></div>
     ${METERS.map(([k,lab,low])=>meterRow(lab,r[k],p&&p[k],low,!!p)).join("")}
-    <div class="chips">${chips(p||r)}</div>
+    <div class="chips">${chips(r)}</div>${p?`<div class="note">POST: kepuasan ${esc(p.kepuasan_idx)}/100 · niat ${esc(p.niat_berubah)} · sumber ${esc(p.mot_sumber_utama)}</div>`:""}
     ${cmp&&!p?`<div class="note">Post test belum diisi</div>`:""}
   </div>`;
 }
@@ -280,6 +297,37 @@ $("#csv").onclick=()=>{
   const csv=[keys.join(",")].concat(rs.map(r=>keys.map(k=>`"${String(r[k]??"").replace(/"/g,'""')}"`).join(","))).join("\n");
   const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(["﻿"+csv],{type:"text/csv"})); a.download=`hero_ski_air_${MODE==="POST"?"POST":"PRE"}.csv`; a.click();
 };
+
+// ---------- POST view ----------
+function cntMulti(rs,key){ const m={}; rs.forEach(r=>String(r[key]||"").split(" | ").filter(Boolean).forEach(v=>{ v=v.replace(/^Lainnya:\s*/,"Lainnya: "); m[v]=(m[v]||0)+1; })); return m; }
+function starBars(rs){
+  const parts=[["games","Permainan / games"],["pesan","Pesan & pelajaran"],["fasil","Trainer / fasilitator"],["tempat","Tempat"],["makan","Makanan"],["jadwal","Jadwal & istirahat"],["kompak","Kekompakan tim"]];
+  if(!rs.length) return `<div class="empty">Belum ada data</div>`;
+  return parts.map(([k,l])=>{ const v=avg(rs.map(r=>r["bintang_"+k])); return `<div class="hb" data-tip="${l}: rata-rata ${v==null?"–":v.toFixed(1)} dari 5"><span>${l}</span><div class="tr"><i style="width:${(v||0)/5*100}%"></i></div><span class="n">${v==null?"–":v.toFixed(1)}</span></div>`; }).join("");
+}
+function quoteList(rs,key,title){
+  const items=rs.filter(r=>String(r[key]||"").trim()).map(r=>`<div class="qa" data-id="${esc(r.hero_id)}" style="cursor:pointer"><span>${esc(r.panggilan||r.nama)}</span>${esc(r[key])}</div>`).join("");
+  return `<div class="panel"><h3>${title}</h3>${items||`<div class="empty">Belum ada jawaban</div>`}</div>`;
+}
+function renderPost(rs){
+  const n=rs.length||1;
+  $("#pv_rating").innerHTML=starBars(rs);
+  $("#pv_skill").innerHTML=bars(cntMulti(rs,"skill"),n);
+  $("#pv_rasa").innerHTML=bars(cntMulti(rs,"rasa"),n);
+  $("#pv_lagi").innerHTML=bars(count(rs,"ikut_lagi"),n);
+  $("#pv_niat").innerHTML=bars(count(rs,"niat_berubah"),n);
+  $("#pv_perb").innerHTML=bars(cntMulti(rs,"perbaikan"),n);
+  $("#pv_bantu").innerHTML=bars(cntMulti(rs,"butuh_bantuan"),n);
+  $("#pv_quotes").innerHTML=[["motivasi_tulis","🔥 MOTIVASI (DITULIS ULANG)"],["ilmu_utama","🎓 ILMU PALING PENTING"],["saran_trainer","💬 MASUKAN UNTUK TRAINER"],["saran_pelatih","🏄 MASUKAN UNTUK PELATIH"],["janji","🛠 JANJI PERBAIKAN"],["momen_top","✨ MOMEN PALING BERKESAN"],["momen_kurang","△ BAGIAN YANG KURANG"]].map(([k,t])=>quoteList(rs,k,t)).join("");
+}
+function cardPost(r){
+  const lines=[["Kepuasan",r.kepuasan_idx,100],["Puas (1–10)",r.puas_total,10],["Motivasi internal",r.mot_otonom_pct,100],["Yakin janji (1–10)",r.yakin_janji,10]];
+  return `<div class="panel hero" data-id="${esc(r.hero_id)}">
+    <div class="hhead"><div class="hex">${photo(r.hero_id)}</div><div><div class="hname">${esc(r.panggilan||r.nama)}</div><div class="hmeta">${esc(r.nama)}</div><div class="hid">${esc(r.hero_id)}</div>${preOf(r.hero_id)?"":`<div class="chip warn" style="margin-top:4px">△ Hero ID tidak cocok dengan PRE</div>`}</div></div>
+    ${lines.map(([l,v,mx])=>`<div class="meter"><span class="lab">${l}</span><div class="tr"><i class="post" style="height:9px;top:0;bottom:0;width:${(num(v)||0)/mx*100}%"></i></div><span class="n">${v===""||v==null?"–":esc(v)}</span></div>`).join("")}
+    <div class="note">Niat latihan: <b>${esc(r.niat_berubah||"–")}</b> · Sumber: ${esc(r.mot_sumber_utama||"–")}</div>
+  </div>`;
+}
 
 // ---------- detail ----------
 function detail(id){
@@ -313,6 +361,9 @@ function detail(id){
     <div class="panel"><h3>🏆 MASA DEPAN</h3>${kv([["cita","Cita-cita"],["cita_alasan","Alasan"],["rencana","5 tahun lagi"],["target_ski","Target ski air"],["target_tulis","Target ditulis?"],["skor_tahu","Tahu skor terbaik"],["ski_cita","Ski air untuk cita-cita"]])}</div>
     <div class="panel"><h3>💬 SUARA HERO</h3>${qa([["kesulitan","Kesulitan sebagai atlet"],["khawatir","Kekhawatiran terbesar (overthinking / insecure)"],["semangat_open","Paling bikin semangat"],["malas_open","Paling bikin malas"],["harap_teman","Harapan ke teman sesama atlet"],["harap","Harapan dari outbound"]])}</div>
   </div>
+  ${p?`<div class="panel sec"><h3>🌅 AFTER FEELING (POST TEST)</h3>
+    <div class="kv"><div><span>Kepuasan total</span>${esc(p.kepuasan_idx)} / 100</div><div><span>Puas (1–10)</span>${esc(p.puas_total)}</div><div><span>Rata-rata bintang</span>${esc(p.bintang_rata)} / 5</div><div><span>Ikut lagi</span>${esc(p.ikut_lagi)}</div><div><span>Perasaan</span>${esc(p.rasa)}</div><div><span>Niat latihan</span>${esc(p.niat_berubah)}</div><div><span>Profil motivasi</span>${esc(r.mot_profil)} → ${esc(p.mot_profil)}</div><div><span>Sumber semangat</span>${esc(r.mot_sumber_utama)} → ${esc(p.mot_sumber_utama)}</div><div><span>Skill didapat</span>${esc(p.skill)}</div><div><span>Perbaikan dipilih</span>${esc(p.perbaikan)}</div><div><span>Yakin jalankan janji</span>${esc(p.yakin_janji)} / 10</div><div><span>Butuh dukungan</span>${esc(p.butuh_bantuan)}</div></div>
+    ${[["motivasi_tulis","Motivasi (ditulis ulang)"],["ilmu_utama","Ilmu paling penting"],["ilmu_pakai","Akan dipakai"],["momen_top","Momen paling berkesan"],["momen_kurang","Bagian yang kurang"],["saran_trainer","Masukan untuk trainer"],["saran_pelatih","Masukan untuk pelatih"],["janji","Janji perbaikan"],["target_baru","Target terdekat"]].map(([k,l])=>`<div class="qa"><span>${l}</span>${esc(p[k]??"–")}</div>`).join("")}</div>`:""}
   <div class="panel sec"><h3>✎ VALIDITAS JAWABAN</h3>${kv([["validitas","Status"],["val_lie","Lie scale (0–4)"],["val_infrequency","Jawaban mustahil"],["val_attention_ok","Lulus cek perhatian (1=ya)"],["val_straightline","Jawaban seragam (1=ya)"],["durasi_detik","Durasi (detik)"],["val_jujur_self","Pengakuan jujur"]])}
     <div class="note">Validitas rendah tidak berarti atlet berbohong. Gunakan sebagai bahan ngobrol, bukan vonis.</div></div>`;
   $("#modal").classList.add("on"); $("#modal").scrollTop=0; bindTips();

@@ -24,3 +24,7 @@ Web app survey awal (PRE) atlet Ski Air Ngawi untuk Outbound "Niat dari Dalam", 
 **Hero ID** = `NGW-DDMMYY-3 huruf nama depan` (dari nama + tanggal lahir), sehingga post-test nanti otomatis tersambung ke data pre.
 
 Indeks adalah alat skrining untuk fasilitator, bukan diagnosis klinis. Atlet dengan `distres_label = Prioritas ngobrol 1-on-1` sebaiknya diajak bicara secara pribadi.
+
+## Post test / after feeling
+- `post.html` · salinan `index.html` yang memuat `questions-post.js` (fase POST: kepuasan, motivasi ditulis ulang, ilmu & skill, masukan trainer & pelatih, janji perbaikan, plus 6 soal motivasi yang sama untuk PRE vs POST).
+- Kalau `index.html` diubah, buat ulang `post.html` dengan mengganti `questions.js` → `questions-post.js`.

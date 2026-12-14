@@ -76,7 +76,7 @@ input[type=date].inp{color-scheme:dark}
 .grid .row{padding:12px 0;border-bottom:1px dashed rgba(46,230,255,.2)}
 .grid .rt{font-weight:600;margin-bottom:8px;font-size:18px}
 .grid .ro{display:grid;gap:6px}
-.grid .ro.n4{grid-template-columns:repeat(4,1fr)}.grid .ro.n2{grid-template-columns:1fr 1fr}
+.grid .ro.n4{grid-template-columns:repeat(4,1fr)}.grid .ro.n5{grid-template-columns:repeat(5,1fr)}.grid .ro.n2{grid-template-columns:1fr 1fr}
 .grid .ro button{font:inherit;font-size:13px;font-weight:700;line-height:1.1;padding:10px 4px;color:var(--txt);background:rgba(46,230,255,.06);border:1px solid rgba(46,230,255,.3);cursor:pointer;min-height:48px}
 .grid .ro button.sel{background:rgba(246,196,69,.3);border-color:var(--gold);color:#fff}
 .photo{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:10px}
@@ -131,10 +131,10 @@ input[type=date].inp{color-scheme:dark}
   <div class="wrap">
     <h1 class="logo" style="font-size:clamp(28px,8vw,44px);text-align:center;margin:10px 0 16px">PUSH RANK<br>KE PORPROV<small>HERO REGISTRATION</small></h1>
     <div class="panel">
-      <div class="qnum">MISI PEMBUKA OUTBOUND</div>
-      <p class="qtext" style="font-size:21px">Halo Hero! Sebelum masuk battlefield, daftarkan dulu hero kamu.</p>
-      <div class="lobbyinfo"><div><b>8</b>Stage</div><div><b>±15</b>Menit</div><div><b>1</b>Hero ID</div></div>
-      <ul class="rules">
+      <div class="qnum" id="lbK">MISI PEMBUKA OUTBOUND</div>
+      <p class="qtext" id="lbT" style="font-size:21px">Halo Hero! Sebelum masuk battlefield, daftarkan dulu hero kamu.</p>
+      <div class="lobbyinfo"><div><b id="lbS">8</b>Stage</div><div><b id="lbM">±15</b>Menit</div><div><b>1</b>Hero ID</div></div>
+      <ul class="rules" id="lbR">
         <li><b class="gold">Nggak ada jawaban benar atau salah.</b> Ini bukan ujian dan bukan seleksi.</li>
         <li>Jawab <b>yang biasanya terjadi</b>, bukan yang seharusnya. Data jujur = program latihan yang pas buat kamu.</li>
         <li>Jawabanmu hanya dibaca Tim Fasilitator dan tidak dibagikan ke teman.</li>
@@ -188,7 +188,7 @@ input[type=date].inp{color-scheme:dark}
       <div class="pframe" id="vPhoto">👤</div>
       <div class="qtext" id="vName" style="margin:0">Hero</div>
       <div class="heroid" id="vId">NGW-000000-XXX</div>
-      <div style="color:var(--mut);font-size:15px">Simpan / screenshot Hero ID ini.<br>Dipakai lagi di survey akhir outbound.</div>
+      <div style="color:var(--mut);font-size:15px">Simpan / screenshot Hero ID ini.<br><span id="vNote">Dipakai lagi di survey akhir outbound.</span></div>
       <div class="status wait" id="vStatus">Mengirim data ke markas…</div>
       <div style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
         <button class="btn ghost" id="retryBtn" style="display:none">↻ Kirim ulang</button>
@@ -235,6 +235,10 @@ for(let i=0;i<46;i++)P.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()
 
 function show(id){document.querySelectorAll(".screen").forEach(e=>e.classList.remove("on"));$("#"+id).classList.add("on");scrollTo(0,0);}
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),1800);}
+
+// ---------- lobby text (per fase) ----------
+if(CFG.LOBBY){ const L=CFG.LOBBY; if(L.kicker) $("#lbK").textContent=L.kicker; if(L.title) $("#lbT").textContent=L.title; if(L.stages) $("#lbS").textContent=L.stages; if(L.minutes) $("#lbM").textContent=L.minutes; if(L.rules) $("#lbR").innerHTML=L.rules.map(r=>"<li>"+r+"</li>").join(""); }
+if(CFG.VICTORY_NOTE) $("#vNote").textContent=CFG.VICTORY_NOTE;
 
 // ---------- splash ----------
 const tips=["MEMUAT BATTLEFIELD…","MENYIAPKAN WAR ROOM…","MENGISI ULANG MANA…","SINKRON DENGAN MARKAS…"];
@@ -419,6 +423,7 @@ function heroId(){
 }
 
 function compute(){
+  if(window.COMPUTE) return window.COMPUTE({A:S.ans,Q,sc,lab,avg,norm,r1,S});
   const A=S.ans, out={};
   // motivation (forced choice)
   const cnt={IM:0,ID:0,IJ:0,EX:0,AM:0}, avail={IM:0,ID:0,IJ:0,EX:0,AM:0};
